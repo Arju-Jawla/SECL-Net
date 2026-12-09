@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECL-Net – wave height forecasting</title>
+<meta name="description" content="SECL-Net: an efficient and interpretable deep learning framework for regional multi-day significant wave height forecasting. Continental Shelf Research 305 (2027) 105852.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#14202b;--mute:#5b6b79;--line:#dde3e9;--acc:#0a6b8f;--acc2:#e07a1f;
+--c1:#0a6b8f;--c2:#e07a1f;--c3:#2f9e6b;--c4:#8a5bd0;--c5:#c93f5b;--c6:#7a8793}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f161c;--card:#17212a;--ink:#e6edf3;--mute:#93a4b3;--line:#27343f;--acc:#4cc3ea;--acc2:#f0a05a;
+--c1:#4cc3ea;--c2:#f0a05a;--c3:#58c99a;--c4:#b693ee;--c5:#f07a93;--c6:#9fb0be}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 24px}
+.kicker{color:var(--acc);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.15;margin:.3em 0 .2em;letter-spacing:-.02em}
+.sub{font-size:1.1rem;color:var(--mute);max-width:42em}
+.authors{margin-top:16px;color:var(--mute);font-size:.95rem}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.p{color:#08222c}}
+section{padding:28px 0}
+h2{font-size:1.5rem;margin:0 0 .4em;letter-spacing:-.01em}
+p{margin:.5em 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--mute);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+svg{max-width:100%;height:auto;display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-pressed=true]{color:#08222c}}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.best{font-weight:700;color:var(--acc)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:0}
+.note{color:var(--mute);font-size:.88rem}
+footer{padding:32px 0 56px;color:var(--mute);font-size:.88rem;border-top:1px solid var(--line)}
+a{color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Continental Shelf Research · 305 (2027) 105852</div>
+  <h1>SECL-Net</h1>
+  <p class="sub">An efficient and interpretable deep learning framework for regional multi-day significant wave height forecasting along the Indian coast.</p>
+  <div class="authors">Arju · Prashant Kumar · Harshit Tiwari · Nitin Singha · Kalpesh Patil · T.M. Balakrishnan · Rajni — NIT Delhi</div>
+  <div class="btns">
+    <a class="btn p" href="https://doi.org/10.1016/j.csr.2026.105852">Paper</a>
+    <a class="btn" href="https://github.com/Arju-Jawla/SECL-Net">Code</a>
+    <a class="btn" href="#cite">Cite</a>
+  </div>
+</header>
+
+<section>
+  <h2>What it does</h2>
+  <p>Given the last few days of five ERA5 fields on a 9×9 grid (0.25°) — sea-surface temperature, mean-sea-level-pressure gradient, two wind components and past wave height — SECL-Net predicts the complete wave-height map for the next 1, 3, 5 or 7 days. A tiny Squeeze-and-Excitation block weights the five input channels before a CNN–LSTM backbone, keeping the model at <b>45,789 parameters</b> for a 1-day horizon and making its channel use inspectable.</p>
+  <div class="stats">
+    <div class="stat"><b>0.29–0.46 m</b><span>7-day grid RMSE across six sites</span></div>
+    <div class="stat"><b>&gt; 0.92</b><span>SSIM of 7-day wave-height maps</span></div>
+    <div class="stat"><b>0.23–0.36 m</b><span>1-day RMSE against satellite altimetry</span></div>
+    <div class="stat"><b>6 sites</b><span>3 west coast · 3 east coast</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Architecture</h2>
+  <div class="card">
+  <svg viewBox="0 0 860 150" role="img" aria-label="SECL-Net architecture: input sequence, InputSE, two Conv2D layers, global average pooling, LSTM, dense layers, forecast maps">
+    <style>.b{fill:var(--card);stroke:var(--line);stroke-width:1.5}.h{fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:1.5}.t{fill:var(--ink);font:600 12px system-ui,sans-serif;text-anchor:middle}.s{fill:var(--mute);font:11px system-ui,sans-serif;text-anchor:middle}.a{stroke:var(--mute);stroke-width:1.5;fill:none;marker-end:url(#ar)}</style>
+    <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--mute)"/></marker></defs>
+    <rect class="b" x="6" y="35" width="100" height="70" rx="8"/><text class="t" x="56" y="66">Input</text><text class="s" x="56" y="84">T × 9 × 9 × 5</text>
+    <path class="a" d="M108 70H128"/>
+    <rect class="h" x="130" y="35" width="100" height="70" rx="8"/><text class="t" x="180" y="66">InputSE</text><text class="s" x="180" y="84">5 channel weights</text>
+    <path class="a" d="M232 70H252"/>
+    <rect class="b" x="254" y="35" width="110" height="70" rx="8"/><text class="t" x="309" y="62">Conv2D 32 → 16</text><text class="s" x="309" y="80">BN · dropout</text><text class="s" x="309" y="94">per time step</text>
+    <path class="a" d="M366 70H386"/>
+    <rect class="b" x="388" y="35" width="84" height="70" rx="8"/><text class="t" x="430" y="66">GAP</text><text class="s" x="430" y="84">T × 16</text>
+    <path class="a" d="M474 70H494"/>
+    <rect class="b" x="496" y="35" width="84" height="70" rx="8"/><text class="t" x="538" y="66">LSTM 64</text><text class="s" x="538" y="84">dropout</text>
+    <path class="a" d="M582 70H602"/>
+    <rect class="b" x="604" y="35" width="96" height="70" rx="8"/><text class="t" x="652" y="66">Dense 128</text><text class="s" x="652" y="84">→ H × 81</text>
+    <path class="a" d="M702 70H722"/>
+    <rect class="h" x="724" y="35" width="130" height="70" rx="8"/><text class="t" x="789" y="66">Forecast</text><text class="s" x="789" y="84">H × 9 × 9 SWH maps</text>
+  </svg>
+  <p class="note">Training: Adam, gradient clipping 1.0, Huber loss; hyperparameters from 20 Bayesian sweeps per site; final results are the mean of a five-seed ensemble.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Skill versus lead time</h2>
+  <p>Test period 2023–2024, spatial-grid metrics, mean of five seeds.</p>
+  <div class="card">
+    <div class="tabs" id="mtabs" role="group" aria-label="Metric"></div>
+    <svg id="lines" viewBox="0 0 620 300" role="img" aria-label="Metric versus forecast horizon for six sites"></svg>
+    <div class="legend" id="leg"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Study area</h2>
+  <div class="two">
+    <div class="card"><svg id="map" viewBox="0 0 340 310" role="img" aria-label="Locations of the six sites by longitude and latitude"></svg>
+    <p class="note">Each site is a 2° × 2° box (9 × 9 cells at 0.25°) centred on the nearshore domain.</p></div>
+    <div class="card scroll">
+      <table id="sitetbl"><thead><tr><th>Site</th><th>Domain (lat, lon)</th><th>Sequence length (1/3/5/7 d)</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Compared with other architectures</h2>
+  <p>7-day grid RMSE (m) under identical training settings. The lowest value per site is highlighted; persistence repeats the last observed field.</p>
+  <div class="card scroll"><table id="t2"></table></div>
+</section>
+
+<section>
+  <h2>Checked against satellites</h2>
+  <p>Daily-median altimeter wave heights from ten missions (Copernicus Marine L3) were used as an independent reference for 2024.</p>
+  <div class="card scroll"><table id="t4"></table></div>
+  <p class="note">RMSE in metres against altimetry for ERA5 itself and for SECL-Net at each lead time.</p>
+</section>
+
+<section>
+  <h2>Reproduce it</h2>
+  <pre>git clone https://github.com/Arju-Jawla/SECL-Net
+cd SECL-Net &amp;&amp; pip install -r requirements.txt &amp;&amp; pip install -e .
+python scripts/make_figures.py --paper-only   # charts from the published tables
+bash scripts/run_site.sh Karwar               # full pipeline for one site</pre>
+  <p class="note">The repository includes the exact per-site settings, tests, and notes on protocol details in <code>docs/REPRODUCIBILITY.md</code>.</p>
+</section>
+
+<section id="cite">
+  <h2>Cite</h2>
+  <pre id="bib">@article{arju2027secl,
+  title   = {SECL-Net: An efficient and interpretable deep learning framework for regional multi-day significant wave height forecasting},
+  author  = {Arju and Kumar, Prashant and Tiwari, Harshit and Singha, Nitin and Patil, Kalpesh and Balakrishnan, T.M. and Rajni},
+  journal = {Continental Shelf Research},
+  volume  = {305},
+  pages   = {105852},
+  year    = {2027},
+  doi     = {10.1016/j.csr.2026.105852}
+}</pre>
+  <div class="btns"><button class="btn" id="copy" type="button">Copy BibTeX</button></div>
+</section>
+
+<footer>Code MIT-licensed · ERA5 and CMEMS data © Copernicus · Contact: Prashant Kumar, prashantkumar@nitdelhi.ac.in</footer>
+</div>
+
+<script>
+const SITES=["Mumbai","Karwar","Kochi","Visakhapatnam","Gopalpur","Chennai"];
+const COL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
+const HZ=[1,3,5,7];
+// Table 3 means (paper): [rmse, r2, ssim] per horizon
+const T3={
+Mumbai:{rmse:[.1846,.2743,.3342,.3647],r2:[.9488,.8874,.8347,.8033],ssim:[.9603,.9503,.9372,.9383]},
+Karwar:{rmse:[.1823,.2710,.3213,.3531],r2:[.9399,.8673,.8148,.7763],ssim:[.9605,.9449,.9350,.9287]},
+Kochi:{rmse:[.1599,.2256,.2676,.2913],r2:[.9207,.8419,.7782,.7379],ssim:[.9685,.9575,.9495,.9442]},
+Visakhapatnam:{rmse:[.2145,.3313,.3798,.4178],r2:[.8836,.7212,.6343,.5592],ssim:[.9698,.9468,.9353,.9228]},
+Gopalpur:{rmse:[.2384,.3767,.4357,.4621],r2:[.8837,.7118,.6143,.5674],ssim:[.9714,.9430,.9306,.9234]},
+Chennai:{rmse:[.1945,.2894,.3578,.3815],r2:[.8611,.6930,.5340,.4711],ssim:[.9713,.9518,.9362,.9307]}};
+const META={Mumbai:["18–20°N, 70.5–72.5°E",[7,5,15,15],19,71.5],Karwar:["12.5–14.5°N, 72–74°E",[5,3,10,7],13.5,73],
+Kochi:["8.5–10.5°N, 74–76°E",[10,3,7,10],9.5,75],Visakhapatnam:["15–17°N, 82.75–84.75°E",[15,5,5,15],16,83.75],
+Gopalpur:["17–19°N, 85.25–87.25°E",[3,10,7,10],18,86.25],Chennai:["12–14°N, 80.75–82.75°E",[3,3,10,10],13,81.75]};
+const T2={Mumbai:[.3943,.8167,.3965,.3772,.3758,.4673],Karwar:[.3839,.7445,.3998,.3541,.3501,.4119],Kochi:[.2918,.5617,.2949,.2964,.2903,.3450],
+Visakhapatnam:[.4212,.6236,.4402,.4207,.4178,.5069],Gopalpur:[.7007,.7006,.7007,.4442,.4438,.5748],Chennai:[.4103,.5162,.3859,.3785,.3808,.5044]};
+const T4={Mumbai:[.223,.260,.381,.460,.484],Karwar:[.238,.251,.382,.425,.469],Kochi:[.199,.250,.330,.388,.405],
+Visakhapatnam:[.240,.273,.413,.430,.438],Gopalpur:[.326,.363,.505,.580,.577],Chennai:[.213,.226,.330,.370,.402]};
+const NS="http://www.w3.org/2000/svg";
+const el=(n,a={},p=null,t=null)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e};
+const css=v=>({fill:"var(--mute)","font-size":"11"});
+
+// line chart
+const LAB={rmse:"RMSE (m)",r2:"R²",ssim:"SSIM"};
+let metric="rmse";
+function drawLines(){
+  const s=document.getElementById("lines");s.innerHTML="";
+  const W=620,H=300,L=52,R=16,T=12,B=40;
+  const vals=SITES.flatMap(k=>T3[k][metric]);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+  const x=i=>L+i*(W-L-R)/3,y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  for(let g=0;g<=4;g++){const v=lo+g*(hi-lo)/4;el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)"},s);el("text",{x:L-8,y:y(v)+4,"text-anchor":"end",fill:"var(--mute)","font-size":11},s,v.toFixed(metric==="rmse"?2:3));}
+  HZ.forEach((h,i)=>el("text",{x:x(i),y:H-18,"text-anchor":"middle",fill:"var(--mute)","font-size":11},s,h+" d"));
+  el("text",{x:(L+W-R)/2,y:H-2,"text-anchor":"middle",fill:"var(--mute)","font-size":11},s,"Forecast lead time");
+  el("text",{x:12,y:(T+H-B)/2,"text-anchor":"middle",fill:"var(--mute)","font-size":11,transform:`rotate(-90 12 ${(T+H-B)/2})`},s,LAB[metric]);
+  SITES.forEach((k,j)=>{
+    const d=T3[k][metric].map((v,i)=>(i?"L":"M")+x(i)+" "+y(v)).join("");
+    el("path",{d,fill:"none",stroke:COL[j],"stroke-width":2.2},s);
+    T3[k][metric].forEach((v,i)=>{const c=el("circle",{cx:x(i),cy:y(v),r:3.6,fill:COL[j]},s);el("title",{},c,`${k}, ${HZ[i]} d: ${v.toFixed(4)}`)});
+  });
+}
+const tabs=document.getElementById("mtabs");
+Object.keys(LAB).forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=LAB[m];b.setAttribute("aria-pressed",m===metric);
+  b.onclick=()=>{metric=m;[...tabs.children].forEach(c=>c.setAttribute("aria-pressed",c===b));drawLines()};tabs.appendChild(b)});
+document.getElementById("leg").innerHTML=SITES.map((k,j)=>`<span><i style="background:${COL[j]}"></i>${k}</span>`).join("");
+drawLines();
+
+// map
+(function(){const s=document.getElementById("map");const lo=69,hi=89,la0=7,la1=22;
+  const x=v=>44+(v-lo)/(hi-lo)*280,y=v=>284-(v-la0)/(la1-la0)*250;
+  for(let v=70;v<=88;v+=6){el("line",{x1:x(v),x2:x(v),y1:34,y2:284,stroke:"var(--line)"},s);el("text",{x:x(v),y:302,"text-anchor":"middle",fill:"var(--mute)","font-size":10},s,v+"°E")}
+  for(let v=8;v<=20;v+=4){el("line",{x1:44,x2:324,y1:y(v),y2:y(v),stroke:"var(--line)"},s);el("text",{x:38,y:y(v)+3,"text-anchor":"end",fill:"var(--mute)","font-size":10},s,v+"°N")}
+  SITES.forEach((k,j)=>{const m=META[k];el("rect",{x:x(m[3]-1),y:y(m[2]+1),width:x(m[3]+1)-x(m[3]-1),height:y(m[2]-1)-y(m[2]+1),fill:COL[j],"fill-opacity":.18,stroke:COL[j]},s);
+    el("text",{x:x(m[3]),y:y(m[2]+1)-5,"text-anchor":"middle",fill:"var(--ink)","font-size":10.5,"font-weight":600},s,k)});
+})();
+document.querySelector("#sitetbl tbody").innerHTML=SITES.map(k=>`<tr><td>${k}</td><td>${META[k][0]}</td><td>${META[k][1].join(" / ")}</td></tr>`).join("");
+
+// tables
+(function(){const h=["Site","CNN","Conv3D","ConvLSTM","CNN+LSTM","SECL-Net","Persistence"];
+  document.getElementById("t2").innerHTML="<thead><tr>"+h.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>"+SITES.map(k=>{const r=T2[k],m=Math.min(...r.slice(0,5));
+    return `<tr><td>${k}</td>`+r.map(v=>`<td class="${v===m?"best":""}">${v.toFixed(4)}</td>`).join("")+"</tr>"}).join("")+"</tbody>";
+  document.getElementById("t4").innerHTML="<thead><tr><th>Site</th><th>ERA5</th><th>1 d</th><th>3 d</th><th>5 d</th><th>7 d</th></tr></thead><tbody>"+
+    SITES.map(k=>`<tr><td>${k}</td>`+T4[k].map(v=>`<td>${v.toFixed(3)}</td>`).join("")+"</tr>").join("")+"</tbody>";
+})();
+document.getElementById("copy").onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById("bib").textContent);e.target.textContent="Copied"}catch(_){e.target.textContent="Select and copy manually"}};
+</script>
+</body>
+</html>

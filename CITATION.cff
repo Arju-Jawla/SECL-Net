@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "SECL-Net"
+repository-code: "https://github.com/Arju-Jawla/SECL-Net"
+license: MIT
+authors:
+  - name: Arju
+  - {family-names: Kumar, given-names: Prashant}
+  - {family-names: Tiwari, given-names: Harshit}
+  - {family-names: Singha, given-names: Nitin}
+  - {family-names: Patil, given-names: Kalpesh}
+  - {family-names: Balakrishnan, given-names: T.M.}
+  - name: Rajni
+preferred-citation:
+  type: article
+  title: "SECL-Net: An efficient and interpretable deep learning framework for regional multi-day significant wave height forecasting"
+  journal: "Continental Shelf Research"
+  volume: 305
+  start: 105852
+  year: 2027
+  doi: "10.1016/j.csr.2026.105852"
+  authors:
+    - name: Arju
+    - {family-names: Kumar, given-names: Prashant}
+    - {family-names: Tiwari, given-names: Harshit}
+    - {family-names: Singha, given-names: Nitin}
+    - {family-names: Patil, given-names: Kalpesh}
+    - {family-names: Balakrishnan, given-names: T.M.}
+    - name: Rajni

@@ -1,0 +1,9 @@
+name: secl-net
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - cdo            # optional, only to cross-check preprocessing
+  - pip:
+      - -r requirements.txt
+      - -e .

@@ -1,0 +1,48 @@
+# Hyperparameter search (Phase 1) — W&B Bayesian sweep
+sweep:
+  method: bayes
+  trials_per_combo: 10
+  epochs_per_trial: 10
+  space:
+    batch_size: [8, 16, 32]
+    learning_rate: {distribution: log_uniform_values, min: 1.0e-4, max: 1.0e-3}
+    dropout_rate: [0.1, 0.2, 0.3]
+    l2_reg: [0.0, 1.0e-4, 1.0e-3]
+
+# Sequence-length sweep (Phase 2): one run per (seq_len, horizon)
+seqlen_sweep:
+  epochs: 50
+  es_patience: 10
+  lr_patience: 5
+  lr_factor: 0.5
+  min_lr: 1.0e-6
+  clipnorm: 1.0
+
+# Final ensemble (Phase 3): five seeds per (site, horizon)
+ensemble:
+  seeds: [42, 7, 123, 2024, 99]
+  epochs: 50
+  es_patience: 15
+  lr_patience: 6
+  lr_factor: 0.5
+  min_lr: 1.0e-6
+  clipnorm: 1.0
+  loss: huber        # delta = 1.0, on min-max scaled SWH
+
+# Controlled architecture comparison (Table 2): shared settings for all models
+arch_comparison:
+  epochs: 45
+  es_patience: 15
+  lr_patience: 6
+  min_lr: 1.0e-5
+  batch_size: 32
+  dropout: 0.10
+  l2: 1.0e-4
+  lr: {1: 1.0e-3, 3: 1.0e-3, 5: 8.0e-4, 7: 8.0e-4}
+  seeds: [42, 7, 123, 2024, 99]
+
+# Interpretability (Fig. 4)
+interpret:
+  n_permute: 10
+  n_grad_samples: 200
+  permutation_seed: 42
