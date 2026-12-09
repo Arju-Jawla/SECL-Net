@@ -8,7 +8,7 @@
 [![Project page](https://img.shields.io/badge/project-page-orange)](https://arju-jawla.github.io/SECL-Net/)
 
 Arju, Prashant Kumar, Harshit Tiwari, Nitin Singha, Kalpesh Patil, T.M. Balakrishnan, Rajni — NIT Delhi.
-Corresponding author: Prashant Kumar (prashantkumar@nitdelhi.ac.in).
+Main author: Arju (arjujawla@nitdelhi.ac.in).
 
 SECL-Net takes a short history of five ERA5 daily-maximum fields on a 9 × 9 grid (0.25°) —
 **SST, mean-sea-level-pressure gradient (MSLG), U10, V10 and SWH** — and predicts the full SWH map for the next
